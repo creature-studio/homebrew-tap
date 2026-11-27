@@ -1,0 +1,29 @@
+name: macOS installation tests
+on:
+  push:
+    paths:
+      - 'Formula/**'
+      - '.github/workflows/test.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+      HOMEBREW_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, test, and uninstall
+        run: |
+          set -euo pipefail
+          brew tap creature-studio/tap "${GITHUB_WORKSPACE}"
+          brew install creature-studio/tap/forge
+          brew test creature-studio/tap/forge
+          "$(brew --prefix creature-studio/tap/forge)/bin/forge" --version
+          brew uninstall creature-studio/tap/forge
